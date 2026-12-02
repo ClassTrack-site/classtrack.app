@@ -1,28 +1,25 @@
-import { StyleSheet, Text, View } from "react-native";
+import { Redirect } from 'expo-router';
+import { PageLoader } from '@/shared/components/ui';
+import { useAuth } from '@/shared/hooks/useAuth';
 
 export default function Index() {
-  return (
-    <View style={styles.container}>
-      <Text style={styles.title}>ClassTrack</Text>
-      <Text style={styles.subtitle}>Gestión escolar y asistencia en tiempo real</Text>
-    </View>
-  );
-}
+  const { isAuthenticated, isLoading, activeProfile } = useAuth();
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 24,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: "700",
-    marginBottom: 8,
-  },
-  subtitle: {
-    fontSize: 14,
-    textAlign: "center",
-  },
-});
+  if (isLoading) {
+    return <PageLoader fullScreen />;
+  }
+
+  if (!isAuthenticated) {
+    return <Redirect href="/(auth)/login" />;
+  }
+
+  if (activeProfile?.role === 'student') {
+    return <Redirect href="/(tabs)/student-schedule" />;
+  }
+
+  if (activeProfile?.role === 'teacher') {
+    return <Redirect href="/(tabs)/teacher-today" />;
+  }
+
+  return <Redirect href="/(tabs)/profile" />;
+}
