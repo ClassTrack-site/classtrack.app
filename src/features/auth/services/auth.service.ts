@@ -19,7 +19,7 @@ export interface ChangePasswordPayload {
 
 export const authService = {
   async login(payload: LoginRequestDto): Promise<LoginResponseDto> {
-    const response = await apiClient.post<LoginResponseDto>('/auth/login', payload);
+    const response = await apiClient.post<LoginResponseDto>('/auth/mobile/login', payload);
     return response.data;
   },
 

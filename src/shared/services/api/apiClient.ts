@@ -57,7 +57,7 @@ async function runSingleRefresh(): Promise<string | null> {
   const { refreshToken } = await secureStorage.getTokens();
   if (!refreshToken) return null;
 
-  const response = await refreshHttpClient.post<LoginResponseDto>('/auth/refresh', {
+  const response = await refreshHttpClient.post<LoginResponseDto>('/auth/mobile/refresh', {
     refreshToken,
   });
 
@@ -74,8 +74,11 @@ apiClient.interceptors.response.use(
   async (error: AxiosError) => {
     const originalRequest = error.config as RetryableRequestConfig | undefined;
     const requestUrl = originalRequest?.url || '';
+    const isLoginRequest =
+      requestUrl.includes('/auth/mobile/login') || requestUrl.includes('/auth/login');
     const isAuthEndpoint =
-      requestUrl.includes('/auth/login') ||
+      isLoginRequest ||
+      requestUrl.includes('/auth/mobile/refresh') ||
       requestUrl.includes('/auth/refresh') ||
       requestUrl.includes('/auth/logout');
 
@@ -104,7 +107,7 @@ apiClient.interceptors.response.use(
       }
     }
 
-    if (error.response?.status === 401 && !requestUrl.includes('/auth/login')) {
+    if (error.response?.status === 401 && !isLoginRequest) {
       await secureStorage.clearSession();
       onSessionExpired?.();
     }
