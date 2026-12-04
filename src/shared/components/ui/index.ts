@@ -1,3 +1,4 @@
+export { AppUpdateBanner } from './AppUpdateBanner';
 export { Badge, type BadgeVariant } from './Badge';
 export { BottomSheet } from './BottomSheet';
 export { Button, type ButtonSize, type ButtonVariant } from './Button';

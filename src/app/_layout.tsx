@@ -4,9 +4,10 @@ import { StatusBar } from 'expo-status-bar';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { BiometricLockScreen } from '@/features/auth';
-import { PageLoader } from '@/shared/components/ui';
+import { AppUpdateBanner, PageLoader } from '@/shared/components/ui';
 import { useAuth } from '@/shared/hooks/useAuth';
 import { useTheme } from '@/shared/hooks/useTheme';
+import { isTeacherRole } from '@/shared/types/auth.types';
 import { AuthProvider } from './providers/AuthProvider';
 import { ThemeProvider } from './providers/ThemeProvider';
 
@@ -29,7 +30,7 @@ function RootNavigator() {
     if (isAuthenticated && inAuthGroup) {
       if (activeProfile?.role === 'student') {
         router.replace('/(tabs)/student-schedule');
-      } else if (activeProfile?.role === 'teacher') {
+      } else if (isTeacherRole(activeProfile?.role)) {
         router.replace('/(tabs)/teacher-today');
       } else {
         router.replace('/(tabs)/profile');
@@ -61,6 +62,7 @@ function ThemedAppShell() {
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <RootNavigator />
+      <AppUpdateBanner />
     </View>
   );
 }

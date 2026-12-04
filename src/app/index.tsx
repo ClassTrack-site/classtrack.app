@@ -1,6 +1,7 @@
 import { Redirect } from 'expo-router';
 import { PageLoader } from '@/shared/components/ui';
 import { useAuth } from '@/shared/hooks/useAuth';
+import { isTeacherRole } from '@/shared/types/auth.types';
 
 export default function Index() {
   const { isAuthenticated, isLoading, activeProfile } = useAuth();
@@ -17,7 +18,7 @@ export default function Index() {
     return <Redirect href="/(tabs)/student-schedule" />;
   }
 
-  if (activeProfile?.role === 'teacher') {
+  if (isTeacherRole(activeProfile?.role)) {
     return <Redirect href="/(tabs)/teacher-today" />;
   }
 

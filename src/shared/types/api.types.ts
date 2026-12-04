@@ -37,6 +37,12 @@ export function getApiErrorMessage(
   fallback = 'Ocurrió un error al comunicarse con el servidor.',
 ): string {
   if (err instanceof AxiosError) {
+    if (err.code === 'ECONNABORTED') {
+      return 'El servidor tardó demasiado en responder (puede estar despertando). Intenta de nuevo.';
+    }
+    if (!err.response) {
+      return 'No se pudo conectar con el servidor. Verifica tu conexión a internet.';
+    }
     const data = err.response?.data as NestErrorBody | undefined;
     if (Array.isArray(data?.message) && data.message.length > 0) {
       return data.message.join(' • ');

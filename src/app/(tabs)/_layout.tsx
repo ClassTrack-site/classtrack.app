@@ -4,13 +4,15 @@ import { Calendar, CheckCircle2, LayoutGrid, User, Users } from 'lucide-react-na
 import { FloatingGlassTabBar } from '@/shared/components/navigation/FloatingGlassTabBar';
 import { useAuth } from '@/shared/hooks/useAuth';
 import { useTheme } from '@/shared/hooks/useTheme';
+import { isTeacherRole } from '@/shared/types/auth.types';
 
 export default function TabsLayout() {
   const { activeProfile } = useAuth();
   const { colors } = useTheme();
   const role = activeProfile?.role;
-  const isTeacher = role === 'teacher';
-  const isDirector = isTeacher && Boolean(activeProfile?.isGroupDirector);
+  const isTeacher = isTeacherRole(role);
+  const isDirector =
+    isTeacher && (role === 'group_director' || Boolean(activeProfile?.isGroupDirector));
   const isStudent = role === 'student';
 
   return (

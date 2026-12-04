@@ -22,7 +22,7 @@ export const apiClient = create({
     'Content-Type': 'application/json',
     'x-client-type': 'mobile',
   },
-  timeout: 20000,
+  timeout: 45000,
 });
 
 const refreshHttpClient = create({
@@ -31,7 +31,7 @@ const refreshHttpClient = create({
     'Content-Type': 'application/json',
     'x-client-type': 'mobile',
   },
-  timeout: 15000,
+  timeout: 30000,
 });
 
 apiClient.interceptors.request.use(

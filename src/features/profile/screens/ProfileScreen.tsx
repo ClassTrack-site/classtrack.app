@@ -1,23 +1,14 @@
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import {
-  Building2,
-  Fingerprint,
-  KeyRound,
-  LogOut,
-  Palette,
-} from 'lucide-react-native';
-import {
-  Button,
-  Card,
-  PageHeader,
-  SegmentedControl,
-} from '@/shared/components/ui';
+import { Building2, Fingerprint, KeyRound, LogOut, Palette } from 'lucide-react-native';
+import { Button, Card, PageHeader, SegmentedControl } from '@/shared/components/ui';
 import { useAuth } from '@/shared/hooks/useAuth';
 import { useTheme } from '@/shared/hooks/useTheme';
 import type { ThemePreference } from '@/shared/services/storage/secureStorage';
+import { isTeacherRole } from '@/shared/types/auth.types';
 import { radii, spacing } from '@/theme';
+import { AppUpdateSection } from '../components/AppUpdateSection';
 import { ChangePasswordSheet } from '../components/ChangePasswordSheet';
 import { ProfileIdentityCard } from '../components/ProfileIdentityCard';
 import { SchoolSwitcherSheet } from '../components/SchoolSwitcherSheet';
@@ -38,14 +29,17 @@ export const ProfileScreen: React.FC = () => {
   const [isPasswordOpen, setIsPasswordOpen] = useState(false);
   const [isSwitcherOpen, setIsSwitcherOpen] = useState(false);
 
-  const roleLabel =
-    activeProfile?.role === 'teacher'
-      ? activeProfile.isGroupDirector
-        ? 'Docente · Director de grupo'
-        : 'Docente'
-      : activeProfile?.role === 'student'
-        ? 'Estudiante'
-        : activeProfile?.role || 'Usuario';
+  const isTeacher = isTeacherRole(activeProfile?.role);
+  const isDirector =
+    isTeacher &&
+    (activeProfile?.role === 'group_director' || Boolean(activeProfile?.isGroupDirector));
+  const roleLabel = isTeacher
+    ? isDirector
+      ? 'Docente · Director de grupo'
+      : 'Docente'
+    : activeProfile?.role === 'student'
+      ? 'Estudiante'
+      : activeProfile?.role || 'Usuario';
 
   return (
     <SafeAreaView
@@ -63,7 +57,7 @@ export const ProfileScreen: React.FC = () => {
           schoolName={activeProfile?.schoolName}
         />
 
-        {activeProfile?.role !== 'teacher' && activeProfile?.role !== 'student' ? (
+        {!isTeacher && activeProfile?.role !== 'student' ? (
           <Card tone="softBlue" style={styles.sectionCard}>
             <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>
               Vista administrativa en versión web
@@ -153,6 +147,8 @@ export const ProfileScreen: React.FC = () => {
             </Button>
           </View>
         </Card>
+
+        <AppUpdateSection />
 
         <Button
           variant="dangerSoft"

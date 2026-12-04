@@ -1,4 +1,8 @@
-export type Role = 'general_admin' | 'school_admin' | 'teacher' | 'student';
+export type Role = 'general_admin' | 'school_admin' | 'group_director' | 'teacher' | 'student';
+
+export function isTeacherRole(role?: Role | null): boolean {
+  return role === 'teacher' || role === 'group_director';
+}
 
 export interface UserIdentity {
   id: string;
