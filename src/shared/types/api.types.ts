@@ -25,6 +25,22 @@ interface NestErrorBody {
   statusCode?: number;
 }
 
+const MAINTENANCE_MESSAGE =
+  'Estamos en mantenimiento en este momento. Por favor intenta nuevamente en unos minutos.';
+
+const TECHNICAL_ERROR_PATTERN =
+  /ENOTFOUND|ECONNREFUSED|ECONNRESET|ETIMEDOUT|EAI_AGAIN|tenant\/user|postgres|supabase|pooler|mikro-?orm|database|sqlstate|internal\s*server\s*error/i;
+
+function extractRawBackendMessage(data?: NestErrorBody): string | null {
+  if (Array.isArray(data?.message) && data.message.length > 0) {
+    return data.message.join(' • ');
+  }
+  if (typeof data?.message === 'string' && data.message.trim().length > 0) {
+    return data.message.trim();
+  }
+  return null;
+}
+
 export function getApiErrorStatus(err: unknown): number | undefined {
   if (err instanceof AxiosError) {
     return err.response?.status;
@@ -38,21 +54,31 @@ export function getApiErrorMessage(
 ): string {
   if (err instanceof AxiosError) {
     if (err.code === 'ECONNABORTED') {
-      return 'El servidor tardó demasiado en responder (puede estar despertando). Intenta de nuevo.';
+      return 'El servidor tardó demasiado en responder (puede estar en mantenimiento). Intenta de nuevo.';
     }
     if (!err.response) {
-      return 'No se pudo conectar con el servidor. Verifica tu conexión a internet.';
+      return 'No se pudo conectar con ClassTrack. Verifica tu conexión o intenta en unos minutos.';
     }
-    const data = err.response?.data as NestErrorBody | undefined;
-    if (Array.isArray(data?.message) && data.message.length > 0) {
-      return data.message.join(' • ');
+
+    const status = err.response.status;
+    const rawMessage = extractRawBackendMessage(
+      err.response.data as NestErrorBody | undefined,
+    );
+
+    if (status >= 500 || (rawMessage && TECHNICAL_ERROR_PATTERN.test(rawMessage))) {
+      return MAINTENANCE_MESSAGE;
     }
-    if (typeof data?.message === 'string' && data.message.trim().length > 0) {
-      return data.message;
+    if (rawMessage) {
+      return rawMessage;
     }
   }
+
   if (err instanceof Error && err.message) {
+    if (TECHNICAL_ERROR_PATTERN.test(err.message)) {
+      return MAINTENANCE_MESSAGE;
+    }
     return err.message;
   }
+
   return fallback;
 }
