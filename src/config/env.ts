@@ -1,9 +1,7 @@
-const DEFAULT_API_URL = 'Local';
+const DEFAULT_API_URL = 'https://classtrack-api-wkyg.onrender.com';
 const rawApiUrl = process.env.EXPO_PUBLIC_API_URL;
+const trimmedApiUrl = typeof rawApiUrl === 'string' ? rawApiUrl.trim().replace(/\/+$/, '') : '';
 
 export const env = {
-  apiUrl:
-    typeof rawApiUrl === 'string' && rawApiUrl.trim().length > 0
-      ? rawApiUrl.trim().replace(/\/+$/, '')
-      : DEFAULT_API_URL,
+  apiUrl: /^https?:\/\//i.test(trimmedApiUrl) ? trimmedApiUrl : DEFAULT_API_URL,
 } as const;
